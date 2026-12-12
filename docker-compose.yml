@@ -1,0 +1,40 @@
+
+services:
+  # 1. Database Service
+  db:
+    image: postgres:15
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    environment:
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=password
+      - POSTGRES_DB=chatbot_db
+    ports:
+      - "5432:5432"
+
+  # 2. Backend Service (FastAPI)
+  backend:
+    build: ./backend
+    ports:
+      - "8000:8000"
+    environment:
+      # This points to the 'db' service above, NOT localhost
+      - DATABASE_URL=postgresql://postgres:password@db:5432/chatbot_db
+     
+      - MAIL_USERNAME=y.benamorcherif24296@pi.tn
+      - MAIL_PASSWORD=irzj ongx wdgd haki
+      - MAIL_FROM=y.benamorcherif24296@pi.tn
+    depends_on:
+      - db
+    restart: always
+
+  # 3. Frontend Service (React + Nginx)
+  frontend:
+    build: ./frontend
+    ports:
+      - "3000:80"
+    depends_on:
+      - backend
+
+volumes:
+  postgres_data:
